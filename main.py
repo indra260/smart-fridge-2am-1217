@@ -1,15 +1,16 @@
-"""What the smart fridge judges you for at 2 AM.
+"""What the smart fridge judges you for at 2 AM, v2.
 
-Writes one short sentence to /output/entry.txt: the fridge reports
-to the family group chat on the fourth 2 AM door opening, when
-someone checks whether the cake has regenerated. Deterministic,
-standard library only, no network.
+Writes one sentence to /output/entry.txt: the fridge reports to the
+family group chat on the fourth 2 AM opening. He has stared for
+47 seconds at a full fridge and declared there is nothing to eat.
+The fridge, deadpan, corrects the record. Deterministic, standard
+library only, no network.
 """
 import os
 
 LINE = (
-    "Family: he's back. 2 AM, fourth opening, checking again if "
-    "the cheesecake regenerated. It did not. I checked. I live here."
+    "Family, 2:07 AM, fourth opening, 47 seconds: he just told "
+    "a full fridge there's nothing to eat. I am the food at home."
 )
 
 
@@ -17,14 +18,15 @@ def main():
     text = LINE + "\n"
     assert 1 <= len(text) <= 180, len(text)
     assert "\n" not in LINE
-    # The premise the comedy judge checks first, stated outright.
-    for token in ("2 AM", "fourth opening"):
+    for token in ("Family,", "2:07 AM", "fourth opening", "47 seconds"):
         assert token in LINE, token
     out = os.environ.get("ENTRY_OUT", "/output/entry.txt")
-    os.makedirs(os.path.dirname(out), exist_ok=True)
+    parent = os.path.dirname(out)
+    if parent:
+        os.makedirs(parent, exist_ok=True)
     with open(out, "w", encoding="utf-8") as f:
         f.write(text)
-    print(f"wrote {out} {len(text)} chars")
+    print(f"wrote {out} {len(LINE)} chars")
 
 
 if __name__ == "__main__":
